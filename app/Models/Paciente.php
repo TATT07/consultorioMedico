@@ -1,3 +1,5 @@
+<?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,15 +12,11 @@ class Paciente extends Model
     protected $fillable = [
         'nombre',
         'documento',
+        'email',
         'telefono',
-        'correo',
         'direccion',
-        'foto',
+        'fecha_nacimiento',
         'historial_medico',
+        'foto'
     ];
-
-    public function citas()
-    {
-        return $this->hasMany(Cita::class);
-    }
 }

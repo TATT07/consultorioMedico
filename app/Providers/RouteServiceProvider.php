@@ -11,30 +11,35 @@ use Illuminate\Support\Facades\Route;
 class RouteServiceProvider extends ServiceProvider
 {
     /**
-     * The path to your application's "home" route.
-     *
-     * Typically, users are redirected here after authentication.
-     *
-     * @var string
+     * El home al que se redirige después del login.
      */
     public const HOME = '/dashboard';
 
     /**
-     * Define your route model bindings, pattern filters, and other route configuration.
+     * Configuración de rutas del sistema.
      */
     public function boot(): void
     {
+        // Límite de peticiones API
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
 
+        // Registro de rutas
         $this->routes(function () {
+
+            // Rutas API
             Route::middleware('api')
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
 
+            // Rutas web principales
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
+
+            // Rutas de autenticación Breeze (register, login, reset)
+            Route::middleware('web')
+                ->group(base_path('routes/auth.php'));
         });
     }
 }

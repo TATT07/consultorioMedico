@@ -9,7 +9,7 @@ class PacienteController extends Controller
 {
     public function index()
     {
-        $pacientes = Paciente::orderBy('id', 'asc')->get();
+        $pacientes = Paciente::orderBy('nombre')->get();
         return view('pacientes.index', compact('pacientes'));
     }
 
@@ -20,22 +20,29 @@ class PacienteController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'nombre' => 'required|string|max:150',
-            'documento' => 'required|string|max:20|unique:pacientes,documento',
-            'telefono' => 'required|string|max:20',
-            'correo' => 'required|email|unique:pacientes,correo',
+            'documento' => 'required|string|max:50|unique:pacientes,documento',
+            'email' => 'required|email|unique:pacientes,email',
+            'telefono' => 'nullable|string|max:30',
             'direccion' => 'nullable|string|max:255',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'fecha_nacimiento' => 'nullable|date',
             'historial_medico' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('pacientes', 'public');
+            $data['foto'] = $request->file('foto')->store('pacientes', 'public');
         }
 
-        Paciente::create($validated);
-        return redirect()->route('pacientes.index')->with('success', 'Paciente creado correctamente.');
+        Paciente::create($data);
+
+        return redirect()->route('pacientes.index')->with('success', 'Paciente creado exitosamente.');
+    }
+
+    public function show(Paciente $paciente)
+    {
+        return view('pacientes.show', compact('paciente'));
     }
 
     public function edit(Paciente $paciente)
@@ -45,27 +52,29 @@ class PacienteController extends Controller
 
     public function update(Request $request, Paciente $paciente)
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'nombre' => 'required|string|max:150',
-            'documento' => 'required|string|max:20|unique:pacientes,documento,' . $paciente->id,
-            'telefono' => 'required|string|max:20',
-            'correo' => 'required|email|unique:pacientes,correo,' . $paciente->id,
+            'documento' => 'required|string|max:50|unique:pacientes,documento,' . $paciente->id,
+            'email' => 'required|email|unique:pacientes,email,' . $paciente->id,
+            'telefono' => 'nullable|string|max:30',
             'direccion' => 'nullable|string|max:255',
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'fecha_nacimiento' => 'nullable|date',
             'historial_medico' => 'nullable|string',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
         if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('pacientes', 'public');
+            $data['foto'] = $request->file('foto')->store('pacientes', 'public');
         }
 
-        $paciente->update($validated);
+        $paciente->update($data);
+
         return redirect()->route('pacientes.index')->with('success', 'Paciente actualizado correctamente.');
     }
 
     public function destroy(Paciente $paciente)
     {
         $paciente->delete();
-        return redirect()->route('pacientes.index')->with('success', 'Paciente eliminado correctamente.');
+        return redirect()->route('pacientes.index')->with('success', 'Paciente eliminado.');
     }
 }

@@ -1,30 +1,34 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="csrf-token" content="{{ csrf_token() }}">
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>Consultas Médicas</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+<body class="min-h-screen flex items-center justify-center"
+      style="
+        background-image: url('{{ asset('storage/login-registro/img.png') }}');
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;       /* Se ajusta sin dejar espacio en blanco */
+        background-attachment: fixed; /* Mucho más elegante */
+      ">
 
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    </head>
-    <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100 dark:bg-gray-900">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-gray-500" />
-                </a>
-            </div>
+    <!-- Capa oscura MUY ligera (para resaltar formulario sin arruinar imagen) -->
+    <div style="
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.15);  /* Muy suave, casi invisible */
+        z-index: -1;
+    "></div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white dark:bg-gray-800 shadow-md overflow-hidden sm:rounded-lg">
-                {{ $slot }}
-            </div>
-        </div>
-    </body>
+    <!-- Contenedor del contenido -->
+    <div class="flex justify-center items-center min-h-screen px-4 w-full">
+        {{ $slot }}
+    </div>
+
+</body>
 </html>
