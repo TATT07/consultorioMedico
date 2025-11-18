@@ -36,10 +36,6 @@ class RouteServiceProvider extends ServiceProvider
             // Rutas web principales
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
-
-            // Rutas de autenticación Breeze (register, login, reset)
-            Route::middleware('web')
-                ->group(base_path('routes/auth.php'));
         });
     }
 }

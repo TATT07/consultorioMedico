@@ -54,7 +54,8 @@
             <input type="text" name="telefono"
                    value="{{ old('telefono', $doctor->telefono) }}"
                    class="w-full border-gray-300 rounded-lg shadow-sm focus:ring focus:ring-blue-200 focus:border-blue-400 p-2.5"
-                   placeholder="Ej. 3001234567">
+                   placeholder="Ej. 3001234567"
+                   pattern="[0-9]+" title="Solo números permitidos">
         </div>
 
         {{-- Horario --}}

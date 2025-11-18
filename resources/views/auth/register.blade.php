@@ -1,6 +1,13 @@
-<x-guest>
+<x-guest-layout>
 
     <style>
+        body {
+            background: url('/images/login/img.png') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+
         .blur-box {
             backdrop-filter: blur(8px);
             background: rgba(255, 255, 255, 0.90);
@@ -36,7 +43,8 @@
         }
     </style>
 
-    <div class="blur-box">
+    <div class="flex justify-center items-center min-h-screen px-4">
+        <div class="blur-box">
 
         <div class="text-center mb-6">
             <div class="Icono">🩺</div>
@@ -78,6 +86,7 @@
 
         </form>
 
+        </div>
     </div>
 
-</x-guest>
+</x-guest-layout>

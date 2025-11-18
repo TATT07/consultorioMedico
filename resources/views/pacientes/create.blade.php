@@ -14,8 +14,9 @@
         </div>
 
         <div class="mb-3">
-            <label>Documento</label>
-            <input type="text" name="documento" class="w-full border rounded p-2" required>
+            <label>Documento *</label>
+            <input type="text" name="documento" class="w-full border rounded p-2" required
+                   pattern="[0-9]+" title="Solo números permitidos">
         </div>
 
         <div class="mb-3">
@@ -25,7 +26,8 @@
 
         <div class="mb-3">
             <label>Teléfono</label>
-            <input type="text" name="telefono" class="w-full border rounded p-2">
+            <input type="text" name="telefono" class="w-full border rounded p-2"
+                   pattern="[0-9]+" title="Solo números permitidos">
         </div>
 
         <div class="mb-3">

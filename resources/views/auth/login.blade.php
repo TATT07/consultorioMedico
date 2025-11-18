@@ -2,7 +2,7 @@
 
     <style>
         body {
-            background: url('/login-registro/img.png') no-repeat center center fixed;
+            background: url('/images/login/img.png') no-repeat center center fixed;
             background-size: cover;
             font-family: 'Segoe UI', sans-serif;
             min-height: 100vh;

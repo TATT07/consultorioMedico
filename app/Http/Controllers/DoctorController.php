@@ -8,9 +8,18 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class DoctorController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $doctores = Doctor::all();
+        $query = Doctor::query();
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where('nombre', 'like', '%' . $search . '%')
+                  ->orWhere('especialidad', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%');
+        }
+
+        $doctores = $query->get();
         return view('doctores.index', compact('doctores'));
     }
 
@@ -25,7 +34,7 @@ class DoctorController extends Controller
             'nombre' => 'required|string|max:150',
             'especialidad' => 'required|string|max:100',
             'email' => 'required|email|unique:doctores,email',
-            'telefono' => 'nullable|string|max:20',
+            'telefono' => 'nullable|string|max:20|regex:/^[0-9]+$/',
             'horario' => 'nullable|string|max:100',
             'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
@@ -51,7 +60,7 @@ class DoctorController extends Controller
                     'nombre' => 'required|string|max:150',
                     'especialidad' => 'required|string|max:100',
                     'email' => 'required|email|unique:doctores,email,' . $doctor->id,
-                    'telefono' => 'nullable|string|max:20',
+                    'telefono' => 'nullable|string|max:20|regex:/^[0-9]+$/',
                     'horario' => 'nullable|string|max:100',
                     'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
                 ]);

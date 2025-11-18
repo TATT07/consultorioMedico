@@ -4,12 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\Paciente;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class PacienteController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $pacientes = Paciente::orderBy('nombre')->get();
+        $query = Paciente::query();
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where('nombre', 'like', '%' . $search . '%')
+                  ->orWhere('documento', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%');
+        }
+
+        $pacientes = $query->orderBy('nombre')->get();
         return view('pacientes.index', compact('pacientes'));
     }
 
@@ -22,9 +32,9 @@ class PacienteController extends Controller
     {
         $data = $request->validate([
             'nombre' => 'required|string|max:150',
-            'documento' => 'required|string|max:50|unique:pacientes,documento',
+            'documento' => 'required|string|max:50|unique:pacientes,documento|regex:/^[0-9]+$/',
             'email' => 'required|email|unique:pacientes,email',
-            'telefono' => 'nullable|string|max:30',
+            'telefono' => 'nullable|string|max:30|regex:/^[0-9]+$/',
             'direccion' => 'nullable|string|max:255',
             'fecha_nacimiento' => 'nullable|date',
             'historial_medico' => 'nullable|string',
@@ -56,7 +66,7 @@ class PacienteController extends Controller
             'nombre' => 'required|string|max:150',
             'documento' => 'required|string|max:50|unique:pacientes,documento,' . $paciente->id,
             'email' => 'required|email|unique:pacientes,email,' . $paciente->id,
-            'telefono' => 'nullable|string|max:30',
+            'telefono' => 'nullable|string|max:30|regex:/^[0-9]+$/',
             'direccion' => 'nullable|string|max:255',
             'fecha_nacimiento' => 'nullable|date',
             'historial_medico' => 'nullable|string',
@@ -76,5 +86,12 @@ class PacienteController extends Controller
     {
         $paciente->delete();
         return redirect()->route('pacientes.index')->with('success', 'Paciente eliminado.');
+    }
+
+    public function pdf()
+    {
+        $pacientes = Paciente::all();
+        $pdf = Pdf::loadView('pacientes.reporte', compact('pacientes'));
+        return $pdf->download('reporte_pacientes.pdf');
     }
 }

@@ -16,7 +16,8 @@
 
         <div>
             <label class="block font-semibold text-gray-700">Documento *</label>
-            <input type="text" name="documento" value="{{ $paciente->documento }}" required class="w-full border-gray-300 rounded-lg">
+            <input type="text" name="documento" value="{{ $paciente->documento }}" required class="w-full border-gray-300 rounded-lg"
+                   pattern="[0-9]+" title="Solo números permitidos">
         </div>
 
         <div>
@@ -26,7 +27,8 @@
 
         <div>
             <label class="block font-semibold text-gray-700">Teléfono *</label>
-            <input type="text" name="telefono" value="{{ $paciente->telefono }}" required class="w-full border-gray-300 rounded-lg">
+            <input type="text" name="telefono" value="{{ $paciente->telefono }}" required class="w-full border-gray-300 rounded-lg"
+                   pattern="[0-9]+" title="Solo números permitidos">
         </div>
 
         <div>

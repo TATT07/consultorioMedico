@@ -6,12 +6,37 @@ use App\Models\Cita;
 use App\Models\Doctor;
 use App\Models\Paciente;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CitaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $citas = Cita::with(['doctor', 'paciente'])->orderBy('fecha', 'asc')->get();
+        $query = Cita::with(['doctor', 'paciente']);
+
+        if ($request->has('search') && !empty($request->search)) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('paciente', function ($subQ) use ($search) {
+                    $subQ->where('nombre', 'like', '%' . $search . '%');
+                })
+                ->orWhereHas('doctor', function ($subQ) use ($search) {
+                    $subQ->where('nombre', 'like', '%' . $search . '%');
+                })
+                ->orWhere('fecha', 'like', '%' . $search . '%')
+                ->orWhere('estado', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->has('estado') && !empty($request->estado)) {
+            $query->where('estado', $request->estado);
+        }
+
+        if ($request->has('doctor_id') && !empty($request->doctor_id)) {
+            $query->where('doctor_id', $request->doctor_id);
+        }
+
+        $citas = $query->orderBy('fecha', 'asc')->get();
         return view('citas.index', compact('citas'));
     }
 
@@ -27,7 +52,7 @@ class CitaController extends Controller
         $validated = $request->validate([
             'paciente_id' => 'required|exists:pacientes,id',
             'doctor_id' => 'required|exists:doctores,id',
-            'fecha' => 'required|date',
+            'fecha' => 'required|date|after_or_equal:today|before:2100-01-01',
             'hora' => 'required',
             'estado' => 'required|string|max:50',
             'diagnostico' => 'nullable|string',
@@ -36,6 +61,12 @@ class CitaController extends Controller
 
         Cita::create($validated);
         return redirect()->route('citas.index')->with('success', 'Cita registrada correctamente.');
+    }
+
+    public function show(Cita $cita)
+    {
+        $cita->load(['paciente', 'doctor']);
+        return view('citas.show', compact('cita'));
     }
 
     public function edit(Cita $cita)
@@ -50,7 +81,7 @@ class CitaController extends Controller
         $validated = $request->validate([
             'paciente_id' => 'required|exists:pacientes,id',
             'doctor_id' => 'required|exists:doctores,id',
-            'fecha' => 'required|date',
+            'fecha' => 'required|date|after_or_equal:today|before:2100-01-01',
             'hora' => 'required',
             'estado' => 'required|string|max:50',
             'diagnostico' => 'nullable|string',
@@ -65,5 +96,12 @@ class CitaController extends Controller
     {
         $cita->delete();
         return redirect()->route('citas.index')->with('success', 'Cita eliminada correctamente.');
+    }
+
+    public function pdf()
+    {
+        $citas = Cita::with(['doctor', 'paciente'])->orderBy('fecha', 'asc')->get();
+        $pdf = Pdf::loadView('citas.pdf', compact('citas'));
+        return $pdf->download('reporte_citas.pdf');
     }
 }
